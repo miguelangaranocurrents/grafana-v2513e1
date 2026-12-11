@@ -1,6 +1,6 @@
 import { map } from 'rxjs/operators';
 
-import { guessFieldTypeForField } from '../../dataframe/guessFieldType';
+import { getFieldTypeFromValue } from '../../dataframe/guessFieldType';
 import { getFieldDisplayName } from '../../field/fieldState';
 import { type KeyValue } from '../../types/data';
 import { type DataFrame, type Field, FieldType } from '../../types/dataFrame';
@@ -155,9 +155,10 @@ function reduceSeriesToRows(
     // For reduced fields, we don't know the type until we see the value
     for (const f of fields) {
       if (f.type === FieldType.other) {
-        const t = guessFieldTypeForField(f);
-        if (t) {
-          f.type = t;
+        // Don't coerce numeric-looking strings (e.g. lastNotNull of a text column) into numbers
+        const first = f.values.find((v) => v != null);
+        if (first !== undefined) {
+          f.type = getFieldTypeFromValue(first);
         }
       }
     }

@@ -59,7 +59,8 @@ export const VizLayout: VizLayoutComponentType = ({ width, height, legend, child
     placement = 'bottom';
   }
 
-  let size: VizSize | null = null;
+  // Default to the full size so the viz still renders when the legend renders nothing (measured size 0)
+  let size: VizSize | null = { width, height };
 
   const legendStyle: CSSProperties = {};
 

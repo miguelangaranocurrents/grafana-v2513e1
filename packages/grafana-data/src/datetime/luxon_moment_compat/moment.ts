@@ -1257,7 +1257,11 @@ function makeMoment(input?: MomentInput, options?: MomentOptions, parseOptions?:
     const copy = input.clone();
     return options?.zone ? copy.tz(typeof options.zone === 'string' ? options.zone : options.zone.name) : copy;
   }
-  const normalizedOptions = options?.zone ? { ...options, zone: normalizeZone(options.zone) } : options;
+  // Like moment-timezone, an unknown zone name (e.g. the dashboard time zone "default") must not
+  // produce an invalid date; fall back to the default zone instead.
+  const normalizedZone = options?.zone ? normalizeZone(options.zone) : undefined;
+  const normalizedOptions =
+    options && normalizedZone ? { ...options, zone: normalizedZone.isValid ? normalizedZone : undefined } : options;
   const dt = normalizeInput(input, normalizedOptions, parseOptions);
   const locale = DateTime.isDateTime(input)
     ? (input.locale ?? DEFAULT_LOCALE)
